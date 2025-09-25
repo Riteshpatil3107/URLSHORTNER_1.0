@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Members - Library Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-users text-primary"></i> Members</h1>
+    <a href="{{ url_for('new_member') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Member
+    </a>
+</div>
+
+{% if members %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Membership Type</th>
+                    <th>Membership Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr>
+                    <td>
+                        <strong>{{ member.first_name }} {{ member.last_name }}</strong>
+                        {% if member.address %}
+                            <br><small class="text-muted">{{ member.address[:50] }}{% if member.address|length > 50 %}...{% endif %}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="mailto:{{ member.email }}" class="text-decoration-none">
+                            {{ member.email }}
+                        </a>
+                    </td>
+                    <td>
+                        {% if member.phone %}
+                            <a href="tel:{{ member.phone }}" class="text-decoration-none">
+                                {{ member.phone }}
+                            </a>
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if member.membership_type == 'premium' else 'primary' if member.membership_type == 'regular' else 'secondary' }}">
+                            {{ member.membership_type.title() }}
+                        </span>
+                    </td>
+                    <td>{{ member.membership_date.strftime('%Y-%m-%d') if member.membership_date else 'N/A' }}</td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{{ url_for('view_member', member_id=member.id) }}" class="btn btn-sm btn-outline-primary" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('edit_member', member_id=member.id) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" 
+                                    onclick="confirmDelete('{{ member.first_name }} {{ member.last_name }}', '{{ url_for('delete_member', member_id=member.id) }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle fa-3x mb-3"></i>
+        <h4>No members found</h4>
+        <p>Start building your library community by adding your first member.</p>
+        <a href="{{ url_for('new_member') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Member
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(memberName, deleteUrl) {
+    if (confirm(`Are you sure you want to delete "${memberName}"? This will also delete all borrowing records for this member. This action cannot be undone.`)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = deleteUrl;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

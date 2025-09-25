@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}{{ author.name }} - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3><i class="fas fa-user-edit text-primary"></i> {{ author.name }}</h3>
+                <div class="btn-group">
+                    <a href="{{ url_for('edit_author', author_id=author.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <button type="button" class="btn btn-outline-danger" 
+                            onclick="confirmDelete('{{ author.name }}', '{{ url_for('delete_author', author_id=author.id) }}')">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td>{{ author.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Birth Date:</strong></td>
+                                <td>{{ author.birth_date.strftime('%B %d, %Y') if author.birth_date else 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Nationality:</strong></td>
+                                <td>
+                                    {% if author.nationality %}
+                                        <span class="badge bg-info">{{ author.nationality }}</span>
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Added Date:</strong></td>
+                                <td>{{ author.created_at.strftime('%B %d, %Y at %I:%M %p') if author.created_at else 'N/A' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        {% if author.biography %}
+                        <h5>Biography</h5>
+                        <p class="text-muted">{{ author.biography }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Author's Books -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-book text-info"></i> Books by {{ author.name }}</h5>
+            </div>
+            <div class="card-body">
+                {% if books %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Genre</th>
+                                    <th>Publication Date</th>
+                                    <th>Available Copies</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for book in books %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ book.title }}</strong>
+                                        {% if book.isbn %}
+                                            <br><small class="text-muted">ISBN: {{ book.isbn }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if book.genre %}
+                                            <span class="badge bg-secondary">{{ book.genre }}</span>
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ book.publication_date.strftime('%Y-%m-%d') if book.publication_date else 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if book.available_copies > 0 else 'danger' }}">
+                                            {{ book.available_copies }}/{{ book.total_copies }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('view_book', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No books found for this author.
+                        <a href="{{ url_for('new_book') }}" class="alert-link">Add a book</a> by {{ author.name }}.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar text-info"></i> Author Statistics</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <h2 class="text-primary">{{ books|length }}</h2>
+                    <p class="mb-0">Total Books</p>
+                </div>
+                {% if books %}
+                    {% set total_copies = books|sum(attribute='total_copies') %}
+                    {% set available_copies = books|sum(attribute='available_copies') %}
+                    <div class="mb-3">
+                        <h4 class="text-success">{{ total_copies }}</h4>
+                        <p class="mb-0">Total Copies</p>
+                    </div>
+                    <div class="mb-3">
+                        <h4 class="text-warning">{{ available_copies }}</h4>
+                        <p class="mb-0">Available Copies</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-tools text-secondary"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('edit_author', author_id=author.id) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> Edit Author Details
+                    </a>
+                    <a href="{{ url_for('new_book') }}" class="btn btn-outline-success">
+                        <i class="fas fa-plus"></i> Add Book by {{ author.name }}
+                    </a>
+                    <a href="{{ url_for('authors') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-list"></i> Back to All Authors
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(authorName, deleteUrl) {
+    if (confirm(`Are you sure you want to delete "${authorName}"? This will also delete all books by this author. This action cannot be undone.`)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = deleteUrl;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

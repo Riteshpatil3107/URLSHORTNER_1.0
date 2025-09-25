@@ -1,33 +1,152 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Url Shortner</title>
-    <style>
-        input{
-            padding: 10px;
-        }
-        button {
-            padding: 10px 20px;
-        }
-    </style>
-</head>
-<body>
-    
-    <h1>URL Shortner APP</h1>
-    <form method="post">
-        <label for="long_url">Enter your long url</label>
-        <input type="text" id="long_url" name="long_url" required />
-        <button type="submit">Make it short</button>
-    </form>
+{% extends "base.html" %}
 
+{% block title %}Home - Library Management System{% endblock %}
 
-    {% if short_url %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-home text-primary"></i> Library Dashboard
+        </h1>
+    </div>
+</div>
 
-    <p> your short url is : <a href="{{ short_url }}" target="_blank"> {{ short_url }} </a>  </p>
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_books or 0 }}</h4>
+                        <p class="card-text">Total Books</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-book fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_authors or 0 }}</h4>
+                        <p class="card-text">Total Authors</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-edit fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ total_members or 0 }}</h4>
+                        <p class="card-text">Total Members</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ borrowed_books or 0 }}</h4>
+                        <p class="card-text">Borrowed Books</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-book-reader fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-    {% endif %}
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h3>Quick Actions</h3>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('new_book') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add New Book
+            </a>
+            <a href="{{ url_for('new_author') }}" class="btn btn-success">
+                <i class="fas fa-user-plus"></i> Add New Author
+            </a>
+            <a href="{{ url_for('new_member') }}" class="btn btn-info">
+                <i class="fas fa-user-plus"></i> Add New Member
+            </a>
+            <a href="{{ url_for('books') }}" class="btn btn-outline-primary">
+                <i class="fas fa-list"></i> View All Books
+            </a>
+        </div>
+    </div>
+</div>
 
-</body>
-</html>
+<!-- Recent Books -->
+<div class="row">
+    <div class="col-12">
+        <h3>Recent Books</h3>
+        {% if recent_books %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Genre</th>
+                            <th>Available Copies</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in recent_books %}
+                        <tr>
+                            <td>
+                                <strong>{{ book.title }}</strong>
+                                {% if book.isbn %}
+                                    <br><small class="text-muted">ISBN: {{ book.isbn }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ book.author_name or 'Unknown' }}</td>
+                            <td>{{ book.genre or 'N/A' }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if book.available_copies > 0 else 'danger' }}">
+                                    {{ book.available_copies }}/{{ book.total_copies }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_book', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                <a href="{{ url_for('edit_book', book_id=book.id) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No books found. 
+                <a href="{{ url_for('new_book') }}" class="alert-link">Add your first book</a> to get started.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

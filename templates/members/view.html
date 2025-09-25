@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}{{ member.first_name }} {{ member.last_name }} - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3><i class="fas fa-user text-primary"></i> {{ member.first_name }} {{ member.last_name }}</h3>
+                <div class="btn-group">
+                    <a href="{{ url_for('edit_member', member_id=member.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <button type="button" class="btn btn-outline-danger" 
+                            onclick="confirmDelete('{{ member.first_name }} {{ member.last_name }}', '{{ url_for('delete_member', member_id=member.id) }}')">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td>{{ member.first_name }} {{ member.last_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>
+                                    <a href="mailto:{{ member.email }}" class="text-decoration-none">
+                                        {{ member.email }}
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td>
+                                    {% if member.phone %}
+                                        <a href="tel:{{ member.phone }}" class="text-decoration-none">
+                                            {{ member.phone }}
+                                        </a>
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Membership Type:</strong></td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if member.membership_type == 'premium' else 'primary' if member.membership_type == 'regular' else 'secondary' }}">
+                                        {{ member.membership_type.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Membership Date:</strong></td>
+                                <td>{{ member.membership_date.strftime('%B %d, %Y') if member.membership_date else 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Member Since:</strong></td>
+                                <td>{{ member.created_at.strftime('%B %d, %Y at %I:%M %p') if member.created_at else 'N/A' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        {% if member.address %}
+                        <h5>Address</h5>
+                        <p class="text-muted">{{ member.address }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Member's Borrowing History -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-book-reader text-info"></i> Borrowing History</h5>
+            </div>
+            <div class="card-body">
+                {% if borrowings %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Book</th>
+                                    <th>ISBN</th>
+                                    <th>Borrow Date</th>
+                                    <th>Due Date</th>
+                                    <th>Return Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for borrowing in borrowings %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ borrowing.book_title }}</strong>
+                                    </td>
+                                    <td>{{ borrowing.isbn or 'N/A' }}</td>
+                                    <td>{{ borrowing.borrow_date.strftime('%Y-%m-%d') if borrowing.borrow_date else 'N/A' }}</td>
+                                    <td>{{ borrowing.due_date.strftime('%Y-%m-%d') if borrowing.due_date else 'N/A' }}</td>
+                                    <td>{{ borrowing.return_date.strftime('%Y-%m-%d') if borrowing.return_date else 'Not returned' }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if borrowing.status == 'returned' else 'warning' if borrowing.status == 'borrowed' else 'secondary' }}">
+                                            {{ borrowing.status.title() }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No borrowing history found for this member.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-bar text-info"></i> Member Statistics</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <h2 class="text-primary">{{ borrowings|length }}</h2>
+                    <p class="mb-0">Total Borrowings</p>
+                </div>
+                {% if borrowings %}
+                    {% set active_borrowings = borrowings|selectattr('status', 'equalto', 'borrowed')|list %}
+                    {% set returned_borrowings = borrowings|selectattr('status', 'equalto', 'returned')|list %}
+                    <div class="mb-3">
+                        <h4 class="text-warning">{{ active_borrowings|length }}</h4>
+                        <p class="mb-0">Active Borrowings</p>
+                    </div>
+                    <div class="mb-3">
+                        <h4 class="text-success">{{ returned_borrowings|length }}</h4>
+                        <p class="mb-0">Returned Books</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-tools text-secondary"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('edit_member', member_id=member.id) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> Edit Member Details
+                    </a>
+                    <a href="mailto:{{ member.email }}" class="btn btn-outline-info">
+                        <i class="fas fa-envelope"></i> Send Email
+                    </a>
+                    {% if member.phone %}
+                    <a href="tel:{{ member.phone }}" class="btn btn-outline-success">
+                        <i class="fas fa-phone"></i> Call Member
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('members') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-list"></i> Back to All Members
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmDelete(memberName, deleteUrl) {
+    if (confirm(`Are you sure you want to delete "${memberName}"? This will also delete all borrowing records for this member. This action cannot be undone.`)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = deleteUrl;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

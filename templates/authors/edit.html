@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ author.name }} - Library Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-edit text-primary"></i> Edit Author: {{ author.name }}</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ author.name }}" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="birth_date" class="form-label">Birth Date</label>
+                            <input type="date" class="form-control" id="birth_date" name="birth_date" 
+                                   value="{{ author.birth_date.strftime('%Y-%m-%d') if author.birth_date else '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="nationality" class="form-label">Nationality</label>
+                            <input type="text" class="form-control" id="nationality" name="nationality" 
+                                   value="{{ author.nationality or '' }}" placeholder="e.g., American, British, French">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="biography" class="form-label">Biography</label>
+                        <textarea class="form-control" id="biography" name="biography" rows="4" placeholder="Enter author biography...">{{ author.biography or '' }}</textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('view_author', author_id=author.id) }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Author
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Author
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
